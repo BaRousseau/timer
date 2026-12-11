@@ -141,6 +141,11 @@ body.unpinned #pill { opacity: 0.55; }
 }
 body:not(.desktop) .desktop-only { display: none; }
 
+/* Sound toggle */
+.sound-off { display: none; }
+body.muted .sound-on  { display: none; }
+body.muted .sound-off { display: inline; }
+
 /* ---------- Web / phone: full screen ---------- */
 body.web { background: #14161f; touch-action: manipulation; }
 body.web #pill {

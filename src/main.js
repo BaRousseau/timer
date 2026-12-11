@@ -111,7 +111,24 @@ function finish() {
   clearInterval(tick);
   setState("ringing");
   show(0);
-  chime.start();
+  if (!muted) chime.start();
+}
+
+// ---------- sound on / off (remembered between sessions) ----------
+
+let muted = localStorage.getItem("timer.muted") === "1";
+const soundBtn = document.getElementById("btn-sound");
+
+function applyMuted() {
+  document.body.classList.toggle("muted", muted);
+  soundBtn.setAttribute("aria-label", muted ? "Sound off" : "Sound on");
+}
+
+function toggleSound() {
+  muted = !muted;
+  localStorage.setItem("timer.muted", muted ? "1" : "0");
+  applyMuted();
+  if (state === "ringing") muted ? chime.stop() : chime.start();
 }
 
 function reset() {
@@ -149,6 +166,9 @@ const chime = (() => {
   const PHRASE_GAP_MS = 6500;
 
   function unlock() {
+    // iOS 17+: behave like a media player, so the chime plays even with the
+    // silent switch on (at media volume). Must be set before audio starts.
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === "suspended") ctx.resume();
   }
@@ -301,6 +321,8 @@ if (!isDesktop) {
 }
 
 document.getElementById("btn-start").addEventListener("click", start);
+soundBtn.addEventListener("click", toggleSound);
+applyMuted();
 document.getElementById("btn-pause").addEventListener("click", togglePause);
 document.getElementById("btn-reset").addEventListener("click", reset);
 document.getElementById("btn-close").addEventListener("click", () => appWindow?.close());
