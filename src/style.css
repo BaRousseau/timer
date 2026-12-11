@@ -1,0 +1,179 @@
+@property --hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 228;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+body {
+  font-family: "Segoe UI Variable Display", "Segoe UI", -apple-system, "SF Pro Display",
+               "Helvetica Neue", "Inter", "Cantarell", sans-serif;
+  color: #eef0f8;
+}
+
+/* The floating pill */
+#pill {
+  position: absolute;
+  inset: 4px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(120% 140% at 20% 0%,
+      hsla(var(--hue), 38%, 26%, 0.55), transparent 60%),
+    linear-gradient(135deg,
+      hsla(var(--hue), 22%, 11%, 0.86),
+      hsla(calc(var(--hue) + 40), 22%, 13%, 0.86));
+  border: 1px solid hsla(var(--hue), 40%, 80%, 0.08);
+  animation: drift 90s ease-in-out infinite alternate;
+  transition: opacity 0.4s ease;
+}
+
+@keyframes drift {
+  from { --hue: 228; }
+  to   { --hue: 292; }
+}
+
+/* Un-pinned (double-click): slightly dimmed */
+body.unpinned #pill { opacity: 0.55; }
+
+/* Digits */
+#display {
+  font-size: 58px;
+  font-weight: 200;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  line-height: 1;
+  transition: opacity 0.4s ease, font-size 0.2s ease;
+}
+#display.long { font-size: 44px; }
+
+/* Minutes input */
+#minutes {
+  width: 150px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  font-size: 50px;
+  font-weight: 200;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  caret-color: hsla(var(--hue), 70%, 80%, 0.8);
+  user-select: text;
+  -webkit-user-select: text;
+}
+#minutes::placeholder { color: rgba(238, 240, 248, 0.22); }
+
+/* State visibility */
+#pill.idle #display { display: none; }
+#pill:not(.idle) .entry { display: none; }
+.entry { display: flex; flex-direction: column; align-items: center; }
+
+#btn-start {
+  display: none;
+  margin-top: 18px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid rgba(238, 240, 248, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(238, 240, 248, 0.75);
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#btn-start svg { width: 20px; height: 20px; fill: currentColor; stroke: none; margin-left: 3px; }
+#pill.paused #display { opacity: 0.4; }
+
+/* End: gentle pulse */
+#pill.ringing #display { animation: pulse 2.2s ease-in-out infinite; }
+#pill.ringing {
+  box-shadow: inset 0 0 40px hsla(var(--hue), 70%, 70%, 0.18);
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1;   text-shadow: 0 0 18px hsla(var(--hue), 80%, 80%, 0.55); }
+  50%      { opacity: 0.35; text-shadow: none; }
+}
+
+/* Hover-only controls */
+.controls {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+#pill:hover .controls { opacity: 1; }
+#pill:not(.running):not(.paused) .run-only { display: none; }
+
+.controls button {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(238, 240, 248, 0.45);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.controls button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(238, 240, 248, 0.9);
+}
+body:not(.desktop) .desktop-only { display: none; }
+
+/* ---------- Web / phone: full screen ---------- */
+body.web { background: #14161f; touch-action: manipulation; }
+body.web #pill {
+  inset: 0;
+  border-radius: 0;
+  border: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+body.web #display      { font-size: clamp(64px, 22vw, 220px); }
+body.web #display.long { font-size: clamp(48px, 16vw, 170px); }
+body.web #minutes      { font-size: clamp(56px, 18vw, 160px); width: 70vw; }
+body.web #btn-start    { display: grid; }
+body.web .controls {
+  top: calc(env(safe-area-inset-top) + 16px);
+  right: calc(env(safe-area-inset-right) + 16px);
+  gap: 8px;
+}
+body.web .controls button { width: 40px; height: 40px; border-radius: 12px; }
+body.web .controls svg { width: 16px; height: 16px; }
+
+/* Touch screens have no hover: keep controls faintly visible. */
+@media (hover: none) {
+  .controls { opacity: 0.45; }
+  #pill:hover .controls { opacity: 0.45; }
+}
+
+.controls svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

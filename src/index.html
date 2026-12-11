@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#14161f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Timer">
+  <link rel="icon" type="image/png" href="192x192.png">
+  <link rel="apple-touch-icon" href="192x192.png">
+  <title>Timer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="pill" class="idle">
+    <div class="controls">
+      <button id="btn-pause" class="run-only" title="Pause / resume (Space)" aria-label="Pause">
+        <svg viewBox="0 0 16 16"><path id="pause-icon" d="M5 3v10M11 3v10"/></svg>
+      </button>
+      <button id="btn-reset" class="run-only" title="Reset (Esc)" aria-label="Reset">
+        <svg viewBox="0 0 16 16"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6"/></svg>
+      </button>
+      <button id="btn-close" class="desktop-only" title="Quit" aria-label="Quit">
+        <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+
+    <div class="entry">
+      <input id="minutes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"
+             placeholder="min" autocomplete="off" spellcheck="false" autofocus enterkeyhint="go">
+      <button id="btn-start" aria-label="Start">
+        <svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z"/></svg>
+      </button>
+    </div>
+    <div id="display" aria-live="off">00:00</div>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
