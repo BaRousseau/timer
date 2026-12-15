@@ -1,3 +1,5 @@
+import * as chime from "./chime.js";
+
 // Minimal always-on-top countdown timer.
 // States: idle -> running <-> paused -> ringing -> idle
 
@@ -142,97 +144,6 @@ function reset() {
     input.select();
   }
 }
-
-// ---------- end song: soft generated chimes ----------
-
-const chime = (() => {
-  let ctx = null;
-  let ring = null;   // gain node for the current ringing session
-  let loop = null;
-
-  // C-major pentatonic phrase that resolves on a soft chord.
-  const N = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880.0, C6: 1046.5, D6: 1174.66, E6: 1318.51 };
-  const phrase = [
-    [N.E5, 0.00, 2.2, 0.45],
-    [N.G5, 0.32, 2.2, 0.40],
-    [N.C6, 0.64, 2.4, 0.42],
-    [N.A5, 1.10, 2.2, 0.36],
-    [N.D6, 1.45, 2.2, 0.30],
-    [N.C5, 2.10, 4.0, 0.34],
-    [N.E5, 2.12, 4.0, 0.28],
-    [N.G5, 2.14, 4.0, 0.26],
-    [N.E6, 2.16, 3.6, 0.12],
-  ];
-  const PHRASE_GAP_MS = 6500;
-
-  function unlock() {
-    // iOS 17+: behave like a media player, so the chime plays even with the
-    // silent switch on (at media volume). Must be set before audio starts.
-    if (navigator.audioSession) navigator.audioSession.type = "playback";
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === "suspended") ctx.resume();
-  }
-
-  function bell(out, freq, t, dur, vol) {
-    // A few soft partials give a glassy, bell-like tone.
-    const partials = [[1, 1], [2, 0.28], [3.01, 0.1], [4.2, 0.04]];
-    for (const [ratio, amp] of partials) {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq * ratio;
-      const d = dur / Math.sqrt(ratio); // higher partials fade sooner
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol * amp, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      osc.connect(g).connect(out);
-      osc.start(t);
-      osc.stop(t + d + 0.05);
-    }
-  }
-
-  function playPhrase() {
-    const t0 = ctx.currentTime + 0.05;
-    for (const [f, at, dur, vol] of phrase) bell(ring, f, t0 + at, dur, vol);
-  }
-
-  function start() {
-    unlock();
-    stop();
-    ring = ctx.createGain();
-    ring.gain.value = 0.32;
-
-    // Gentle echo for a sense of space.
-    const delay = ctx.createDelay();
-    delay.delayTime.value = 0.27;
-    const feedback = ctx.createGain();
-    feedback.gain.value = 0.28;
-    const tone = ctx.createBiquadFilter();
-    tone.type = "lowpass";
-    tone.frequency.value = 2400;
-
-    ring.connect(ctx.destination);
-    ring.connect(delay);
-    delay.connect(tone).connect(feedback).connect(delay);
-    tone.connect(ctx.destination);
-
-    playPhrase();
-    loop = setInterval(playPhrase, PHRASE_GAP_MS);
-  }
-
-  function stop() {
-    clearInterval(loop);
-    loop = null;
-    if (ring && ctx) {
-      const g = ring;
-      g.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
-      setTimeout(() => g.disconnect(), 600);
-    }
-    ring = null;
-  }
-
-  return { unlock, start, stop };
-})();
 
 // ---------- input ----------
 
