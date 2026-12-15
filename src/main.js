@@ -11,6 +11,7 @@ const pill = document.getElementById("pill");
 const input = document.getElementById("minutes");
 const display = document.getElementById("display");
 const pauseIcon = document.getElementById("pause-icon");
+document.getElementById("version").textContent = `v${__APP_VERSION__}`;
 
 let state = "idle";
 let endAt = 0;        // wall-clock ms when the timer hits zero (while running)

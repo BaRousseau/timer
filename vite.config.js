@@ -1,5 +1,8 @@
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { readFileSync } from "node:fs";
+
+const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
 
 // Tauri sets TAURI_ENV_PLATFORM while running its build hooks:
 // the desktop app doesn't need a service worker, the web/phone build does.
@@ -10,6 +13,7 @@ export default defineConfig({
   base: "./", // relative paths work both in Tauri and under a GitHub Pages sub-path
   publicDir: "public",
   clearScreen: false,
+  define: { __APP_VERSION__: JSON.stringify(version) },
   server: { port: 5173, strictPort: true },
   build: {
     outDir: "../dist",

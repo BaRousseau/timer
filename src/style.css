@@ -262,3 +262,22 @@ body.web.kids #bar {
 }
 body.web.kids .warn-opts { gap: 14px; margin-top: 18px; }
 body.web.kids .chip { width: 44px; height: 44px; font-size: 17px; }
+
+/* Version number: faint, start screen only */
+#version {
+  position: absolute;
+  left: 18px; bottom: 6px;
+  font-size: 9px;
+  letter-spacing: .04em;
+  opacity: .28;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#pill:not(.idle) #version { display: none; }
+body.desktop #version { opacity: 0; transition: opacity .25s; }
+body.desktop #pill:hover #version { opacity: .3; }
+body.web #version {
+  left: 0; right: 0; text-align: center;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  font-size: 12px;
+}
