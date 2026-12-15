@@ -26,6 +26,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: "auto",
       includeAssets: ["192x192.png"],
+      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,wav,webmanifest}"] },
       manifest: {
         name: "Timer",
         short_name: "Timer",

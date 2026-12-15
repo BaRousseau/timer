@@ -211,30 +211,48 @@ function holdMediaSession() {
 }
 
 // ---------- spoken words (kids mode) ----------
+// Pre-recorded phrases, played through Web Audio like the song, so they follow the
+// same rules (on iPhone: they play in silent mode too). The device's own speech
+// voice is not used: on iOS it obeys the silent switch and can mute Web Audio.
 
-let frVoice = null;
-function pickVoice() {
-  const voices = window.speechSynthesis?.getVoices() || [];
-  frVoice = voices.find((v) => v.lang?.toLowerCase().startsWith("fr")) || null;
-}
-if (window.speechSynthesis) {
-  pickVoice();
-  speechSynthesis.addEventListener?.("voiceschanged", pickVoice);
+const VOICE_FILES = { "5": "voice/5min.wav", "1": "voice/1min.wav", end: "voice/fini.wav" };
+const voiceBuffers = {};
+let voiceLoading = null;
+let voiceSource = null;
+
+function loadVoices() {
+  if (voiceLoading) return voiceLoading;
+  voiceLoading = Promise.all(Object.entries(VOICE_FILES).map(async ([key, url]) => {
+    try {
+      const res = await fetch(url);
+      const data = await res.arrayBuffer();
+      voiceBuffers[key] = await new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail));
+    } catch { /* missing file: that phrase stays silent */ }
+  }));
+  return voiceLoading;
 }
 
-export function say(text) {
-  if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "fr-FR";
-  if (frVoice) u.voice = frVoice;
-  u.rate = 0.9;
-  u.pitch = 1.1;
-  speechSynthesis.speak(u);
+// key: "5", "1" or "end"
+export async function say(key) {
+  unlock();
+  await loadVoices();
+  const buf = voiceBuffers[key];
+  if (!buf) return;
+  silence();
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = buf;
+  g.gain.value = 1.4;
+  src.connect(g);
+  g.connect(ctx.destination);
+  const wet = ctx.createGain(); wet.gain.value = 0.25;   // a touch of room, same as the music
+  g.connect(wet).connect(reverb);
+  src.start();
+  voiceSource = src;
 }
 
 export function silence() {
-  window.speechSynthesis?.cancel();
+  try { voiceSource?.stop(); } catch { /* already ended */ }
+  voiceSource = null;
 }
 
 // A short lute cue: 2 notes for "5 minutes", 3 notes for "1 minute".
@@ -253,8 +271,6 @@ export function cue(count) {
 
 // ---------- public API ----------
 
-let speechUnlocked = false;
-
 export function unlock() {
   // iOS 17+: behave like a media player, so it plays with the silent switch on (media volume).
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* ignore */ }
@@ -264,13 +280,7 @@ export function unlock() {
   }
   if (ctx.state === "suspended") ctx.resume();
   holdMediaSession();
-  // iOS only lets a page speak after it has spoken once inside a tap.
-  if (!speechUnlocked && window.speechSynthesis) {
-    speechUnlocked = true;
-    const u = new SpeechSynthesisUtterance(" ");
-    u.volume = 0;
-    speechSynthesis.speak(u);
-  }
+  loadVoices();
 }
 
 // Let go of the silent keep-alive track when the timer is back to idle.

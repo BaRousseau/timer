@@ -32,7 +32,6 @@ let kids = store.get("timer.kids", "0") === "1" || location.hash === "#kids";
 const warnOn = { 5: store.get("timer.warn5", "1") === "1", 1: store.get("timer.warn1", "1") === "1" };
 let fired = {};       // warnings already given for this run
 
-const WARN_WORDS = { 5: "Plus que 5 minutes !", 1: "Plus qu'une minute !" };
 
 // ---------- formatting ----------
 
@@ -145,7 +144,7 @@ function checkWarnings(left) {
       if (warnOn[w] && !muted) {
         chime.cue(w === 1 ? 3 : 2);
         clearTimeout(pending);
-        pending = setTimeout(() => chime.say(WARN_WORDS[w]), 1100);
+        pending = setTimeout(() => chime.say(String(w)), 1100);
       }
       return;
     }
@@ -191,8 +190,8 @@ function finish() {
   if (muted) return;
   if (kids) {
     clearTimeout(pending);
-    chime.say("C'est fini !");
-    pending = setTimeout(() => { if (state === "ringing" && !muted) chime.start(); }, 1600);
+    chime.say("end");
+    pending = setTimeout(() => { if (state === "ringing" && !muted) chime.start(); }, 2400);
   } else {
     chime.start();
   }
