@@ -17,6 +17,6 @@ Pistes :
 2. **Voix de synthèse neuronale** : bien plus naturelle que Hortense, mais il faut passer
    par un service en ligne, avec des conditions d'utilisation à vérifier.
 
-À garder : jouer les phrases comme fichiers audio via Web Audio, pas avec la voix de
+À garder (voir `docs/adr/0001-voix-enregistree-plutot-que-synthese.md`) : jouer les phrases comme fichiers audio via Web Audio, pas avec la voix de
 l'appareil (`speechSynthesis`). Sur iPhone, celle-ci obéit au bouton silencieux et peut
 couper tout le son de la page.
