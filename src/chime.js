@@ -181,7 +181,79 @@ function playPiece(b, t0) {
     softPluck(b, { n, t: t0 + 5 + i * .085, vol: .3, dur: 4.5, bright: .5, decay: .998, pan: -.25 + i * .1, lp: 3200 }));
 }
 
+// ---------- iPhone: play through the silent switch ----------
+// Two layers: the audioSession "playback" type (iOS 17+), and the long-standing
+// fallback of a looping silent <audio> track, which puts the page in the media
+// category so Web Audio ignores the silent switch too.
+
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let keepAlive = null;
+
+function silentWavUrl() {
+  const sr = 8000, n = sr / 2, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
+
+function holdMediaSession() {
+  if (!isIOS) return;
+  if (!keepAlive) {
+    keepAlive = new Audio(silentWavUrl());
+    keepAlive.loop = true;
+    keepAlive.setAttribute("playsinline", "");
+  }
+  keepAlive.play().catch(() => { /* not in a gesture: try again next time */ });
+}
+
+// ---------- spoken words (kids mode) ----------
+
+let frVoice = null;
+function pickVoice() {
+  const voices = window.speechSynthesis?.getVoices() || [];
+  frVoice = voices.find((v) => v.lang?.toLowerCase().startsWith("fr")) || null;
+}
+if (window.speechSynthesis) {
+  pickVoice();
+  speechSynthesis.addEventListener?.("voiceschanged", pickVoice);
+}
+
+export function say(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "fr-FR";
+  if (frVoice) u.voice = frVoice;
+  u.rate = 0.9;
+  u.pitch = 1.1;
+  speechSynthesis.speak(u);
+}
+
+export function silence() {
+  window.speechSynthesis?.cancel();
+}
+
+// A short lute cue: 2 notes for "5 minutes", 3 notes for "1 minute".
+export function cue(count) {
+  unlock();
+  const b = ctx.createGain();
+  b.gain.value = VOLUME;
+  b.connect(ctx.destination);
+  b.connect(reverb);
+  const notes = count >= 3 ? [74, 77, 81] : [74, 81];
+  const t0 = ctx.currentTime + 0.05;
+  notes.forEach((n, i) =>
+    softPluck(b, { n, t: t0 + i * 0.32, vol: .5, dur: 2.6, bright: .55, decay: .997, pan: 0, lp: 3600 }));
+  setTimeout(() => b.disconnect(), 4000);
+}
+
 // ---------- public API ----------
+
+let speechUnlocked = false;
 
 export function unlock() {
   // iOS 17+: behave like a media player, so it plays with the silent switch on (media volume).
@@ -191,6 +263,19 @@ export function unlock() {
     reverb = makeReverb();
   }
   if (ctx.state === "suspended") ctx.resume();
+  holdMediaSession();
+  // iOS only lets a page speak after it has spoken once inside a tap.
+  if (!speechUnlocked && window.speechSynthesis) {
+    speechUnlocked = true;
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    speechSynthesis.speak(u);
+  }
+}
+
+// Let go of the silent keep-alive track when the timer is back to idle.
+export function release() {
+  keepAlive?.pause();
 }
 
 export function start() {

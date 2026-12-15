@@ -182,3 +182,83 @@ body.web .controls svg { width: 16px; height: 16px; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* ======================= Kids mode ======================= */
+
+#pill { flex-direction: column; }
+
+#bar { display: none; }
+.warn-opts { display: none; }
+
+body.kids .warn-opts { display: flex; gap: 8px; margin-top: 4px; }
+body.kids #btn-kids svg { fill: currentColor; }
+body.kids #btn-kids { color: rgba(27, 34, 48, 0.75); }
+
+.chip {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(27, 34, 48, 0.35);
+  background: transparent;
+  color: rgba(27, 34, 48, 0.45);
+  font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip[aria-pressed="true"] {
+  background: rgba(27, 34, 48, 0.82);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* Colours carry meaning in kids mode: calm sky, apricot at 5 min, coral at 1 min. */
+body.kids { --k-bg: #79bdee; --k-bar: #2f7fc0; }
+body.kids.phase-warn { --k-bg: #f6b375; --k-bar: #cf7630; }
+body.kids.phase-last { --k-bg: #f2877c; --k-bar: #c94d43; }
+
+body.kids #pill {
+  animation: none;
+  background: var(--k-bg);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #1b2230;
+  transition: background 1.2s ease, opacity 0.4s ease;
+}
+body.kids #minutes { caret-color: #1b2230; }
+body.kids #minutes::placeholder { color: rgba(27, 34, 48, 0.35); }
+body.kids .controls button { color: rgba(27, 34, 48, 0.55); }
+body.kids .controls button:hover { background: rgba(255, 255, 255, 0.3); color: #1b2230; }
+body.kids #btn-start { border-color: rgba(27, 34, 48, 0.3); color: #1b2230; background: rgba(255, 255, 255, 0.25); }
+body.kids #pill.ringing { box-shadow: none; }
+body.kids #pill.ringing #display { animation: kidpulse 1.6s ease-in-out infinite; text-shadow: none; }
+@keyframes kidpulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.96); } }
+
+/* The bar empties from right to left */
+body.kids #pill:not(.idle) #bar { display: block; }
+#bar {
+  position: absolute;
+  left: 22px; right: 22px; bottom: 9px;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(27, 34, 48, 0.14);
+  overflow: hidden;
+}
+#bar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--k-bar);
+  transition: width 0.25s linear, background 1.2s ease;
+}
+body.kids #display { font-size: 50px; font-weight: 300; margin-bottom: 8px; }
+body.kids #display.long { font-size: 38px; }
+
+/* Phone: big bar, smaller digits */
+body.web.kids #display { font-size: clamp(40px, 12vw, 110px); margin-bottom: 0; }
+body.web.kids #display.long { font-size: clamp(32px, 9vw, 84px); }
+body.web.kids #bar {
+  position: static;
+  width: min(84vw, 640px);
+  height: clamp(28px, 7vw, 48px);
+  margin-top: 5vh;
+}
+body.web.kids .warn-opts { gap: 14px; margin-top: 18px; }
+body.web.kids .chip { width: 44px; height: 44px; font-size: 17px; }

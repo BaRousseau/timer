@@ -21,6 +21,9 @@
       <button id="btn-reset" class="run-only" title="Reset (Esc)" aria-label="Reset">
         <svg viewBox="0 0 16 16"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6"/></svg>
       </button>
+      <button id="btn-kids" title="Kids mode" aria-label="Kids mode" aria-pressed="false">
+        <svg viewBox="0 0 16 16"><path d="M8 2.2l1.75 3.55 3.9.57-2.83 2.76.67 3.89L8 11.13l-3.49 1.84.67-3.89L2.35 6.32l3.9-.57z"/></svg>
+      </button>
       <button id="btn-sound" title="Sound on / off" aria-label="Sound on">
         <svg viewBox="0 0 16 16">
           <path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/>
@@ -36,11 +39,16 @@
     <div class="entry">
       <input id="minutes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"
              placeholder="min" autocomplete="off" spellcheck="false" autofocus enterkeyhint="go">
+      <div class="warn-opts" aria-label="Warnings before the end">
+        <button class="chip" data-w="5" aria-pressed="true" title="Warn 5 minutes before the end">5</button>
+        <button class="chip" data-w="1" aria-pressed="true" title="Warn 1 minute before the end">1</button>
+      </div>
       <button id="btn-start" aria-label="Start">
         <svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z"/></svg>
       </button>
     </div>
     <div id="display" aria-live="off">00:00</div>
+    <div id="bar" aria-hidden="true"><div id="bar-fill"></div></div>
   </main>
   <script type="module" src="main.js"></script>
 </body>

@@ -18,6 +18,20 @@ let remaining = 0;    // ms left (while paused)
 let tick = null;
 let lastShown = "";
 let pinned = true;
+let totalMs = 0;      // length of the current timer (for the kids bar)
+let pending = null;   // delayed sound after the spoken "C'est fini !"
+
+// ---------- kids mode settings (remembered) ----------
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+};
+let kids = store.get("timer.kids", "0") === "1" || location.hash === "#kids";
+const warnOn = { 5: store.get("timer.warn5", "1") === "1", 1: store.get("timer.warn1", "1") === "1" };
+let fired = {};       // warnings already given for this run
+
+const WARN_WORDS = { 5: "Plus que 5 minutes !", 1: "Plus qu'une minute !" };
 
 // ---------- formatting ----------
 
@@ -83,7 +97,10 @@ function start() {
   const minutes = parseInt(input.value, 10);
   if (!minutes || minutes <= 0) return;
   chime.unlock(); // a user gesture is the right moment to wake the audio engine
-  endAt = Date.now() + minutes * 60_000;
+  totalMs = minutes * 60_000;
+  endAt = Date.now() + totalMs;
+  // A warning longer than the timer itself is skipped.
+  fired = { 5: totalMs <= 5 * 60_000, 1: totalMs <= 60_000 };
   setState("running");
   lastShown = "";
   show(endAt - Date.now());
@@ -94,7 +111,63 @@ function start() {
 function onTick() {
   const left = endAt - Date.now();
   show(left);
-  if (left <= 0) finish();
+  updateKids(left);
+  if (left <= 0) { finish(); return; }
+  checkWarnings(left);
+}
+
+// ---------- kids mode: colour phase, emptying bar, warnings ----------
+
+const barFill = document.getElementById("bar-fill");
+
+function phaseFor(left) {
+  if (state === "idle") return "calm";
+  if (warnOn[1] && left <= 60_000 && totalMs > 60_000) return "last";
+  if (warnOn[5] && left <= 5 * 60_000 && totalMs > 5 * 60_000) return "warn";
+  return "calm";
+}
+
+function updateKids(left) {
+  const phase = phaseFor(left);
+  document.body.classList.toggle("phase-warn", phase === "warn");
+  document.body.classList.toggle("phase-last", phase === "last");
+  barFill.style.width = totalMs ? `${Math.max(0, Math.min(1, left / totalMs)) * 100}%` : "100%";
+}
+
+function checkWarnings(left) {
+  if (!kids) return;
+  // Check the 1-minute one first: after a long background pause only the latest is given.
+  for (const w of [1, 5]) {
+    if (!fired[w] && left <= w * 60_000) {
+      fired[1] = fired[1] || w === 1;
+      fired[5] = true;
+      if (warnOn[w] && !muted) {
+        chime.cue(w === 1 ? 3 : 2);
+        clearTimeout(pending);
+        pending = setTimeout(() => chime.say(WARN_WORDS[w]), 1100);
+      }
+      return;
+    }
+  }
+}
+
+function setKids(on) {
+  kids = on;
+  store.set("timer.kids", on ? "1" : "0");
+  document.body.classList.toggle("kids", on);
+  document.getElementById("btn-kids").setAttribute("aria-pressed", String(on));
+  if (!on) {
+    document.body.classList.remove("phase-warn", "phase-last");
+    if (location.hash === "#kids") history.replaceState(null, "", location.pathname);
+  } else if (state !== "idle") {
+    updateKids(state === "paused" ? remaining : endAt - Date.now());
+  }
+}
+
+function applyWarnChips() {
+  for (const chip of document.querySelectorAll(".chip")) {
+    chip.setAttribute("aria-pressed", String(warnOn[chip.dataset.w]));
+  }
 }
 
 function togglePause() {
@@ -113,12 +186,20 @@ function finish() {
   clearInterval(tick);
   setState("ringing");
   show(0);
-  if (!muted) chime.start();
+  updateKids(0);
+  if (muted) return;
+  if (kids) {
+    clearTimeout(pending);
+    chime.say("C'est fini !");
+    pending = setTimeout(() => { if (state === "ringing" && !muted) chime.start(); }, 1600);
+  } else {
+    chime.start();
+  }
 }
 
 // ---------- sound on / off (remembered between sessions) ----------
 
-let muted = localStorage.getItem("timer.muted") === "1";
+let muted = store.get("timer.muted", "0") === "1";
 const soundBtn = document.getElementById("btn-sound");
 
 function applyMuted() {
@@ -128,15 +209,20 @@ function applyMuted() {
 
 function toggleSound() {
   muted = !muted;
-  localStorage.setItem("timer.muted", muted ? "1" : "0");
+  store.set("timer.muted", muted ? "1" : "0");
   applyMuted();
+  if (muted) { clearTimeout(pending); chime.silence(); }
   if (state === "ringing") muted ? chime.stop() : chime.start();
 }
 
 function reset() {
   clearInterval(tick);
+  clearTimeout(pending);
   chime.stop();
+  chime.silence();
+  chime.release();
   setState("idle");
+  updateKids(0);
   lastShown = "";
   appWindow?.setTitle("Timer");
   if (isDesktop) {   // on a phone, don't pop the keyboard up uninvited
@@ -234,6 +320,17 @@ if (!isDesktop) {
 document.getElementById("btn-start").addEventListener("click", start);
 soundBtn.addEventListener("click", toggleSound);
 applyMuted();
+document.getElementById("btn-kids").addEventListener("click", () => setKids(!kids));
+for (const chip of document.querySelectorAll(".chip")) {
+  chip.addEventListener("click", () => {
+    const w = chip.dataset.w;
+    warnOn[w] = !warnOn[w];
+    store.set(`timer.warn${w}`, warnOn[w] ? "1" : "0");
+    applyWarnChips();
+  });
+}
+applyWarnChips();
+setKids(kids);
 document.getElementById("btn-pause").addEventListener("click", togglePause);
 document.getElementById("btn-reset").addEventListener("click", reset);
 document.getElementById("btn-close").addEventListener("click", () => appWindow?.close());
