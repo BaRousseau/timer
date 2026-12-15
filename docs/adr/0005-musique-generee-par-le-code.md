@@ -1,0 +1,8 @@
+# La musique de fin est générée par le code, pas un fichier audio
+
+La musique de fin (`src/chime.js`) est synthétisée en direct avec la Web Audio API : luth en Karplus-Strong, pad « supersaw », basse, kicks doux et réverbération générée. Aucun fichier audio. Ça pèse quelques Ko au lieu de plusieurs Mo, aucune licence n'est en jeu, ça marche hors ligne, et on règle le son en changeant des nombres (poids des basses, tempo, tonalité). C'est comme ça qu'on l'a affinée sur plusieurs tours d'écoute.
+
+## Conséquences
+
+- C'est l'inverse de l'ADR 0001, où la voix est enregistrée : une voix naturelle ne se synthétise pas avec des oscillateurs, une musique si.
+- Le morceau est accordé pour que sa note de base soit 417 Hz une octave plus bas (208,5 Hz). C'est un choix de goût : aucun effet de la « fréquence Solfeggio » 417 Hz n'est démontré. Rien n'empêche de changer `TONIC_HZ`.
