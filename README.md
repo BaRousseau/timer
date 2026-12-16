@@ -36,3 +36,17 @@ macOS and Linux installers must be built on those systems with the same `npm run
 
 Pushing to `main` deploys the web version via `.github/workflows/pages.yml`
 (enable it once: repo **Settings → Pages → Source: GitHub Actions**).
+
+## Tests
+
+```sh
+npm test                          # unit tests (Vitest): src/logic.js
+npx playwright install chromium   # once
+npm run test:e2e                  # end-to-end (Playwright) on the web build
+```
+
+End-to-end tests run on a simulated clock (`page.clock`), so a 6-minute kids
+timer takes under a second, and spy on Web Audio to check which voice files
+and how much of the song play. They do not judge how it sounds, nor test the
+desktop window (drag, pin) or iPhone specifics (silent switch, wake lock).
+Pushing to `main` runs both suites; the site is only deployed if they pass.

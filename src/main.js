@@ -1,4 +1,5 @@
 import * as chime from "./chime.js";
+import { parseMinutes, cleanInput, format, phaseFor, initialFired, dueWarning } from "./logic.js";
 
 // Minimal always-on-top countdown timer.
 // States: idle -> running <-> paused -> ringing -> idle
@@ -33,16 +34,7 @@ const warnOn = { 5: store.get("timer.warn5", "1") === "1", 1: store.get("timer.w
 let fired = {};       // warnings already given for this run
 
 
-// ---------- formatting ----------
-
-function format(ms) {
-  const total = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  const pad = (n) => String(n).padStart(2, "0");
-  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
-}
+// ---------- display ----------
 
 function show(ms) {
   const text = format(ms);
@@ -94,13 +86,12 @@ const wakeLock = (() => {
 })();
 
 function start() {
-  const minutes = parseInt(input.value, 10);
-  if (!minutes || minutes <= 0) return;
+  const minutes = parseMinutes(input.value);
+  if (!minutes) return;
   chime.unlock(); // a user gesture is the right moment to wake the audio engine
   totalMs = minutes * 60_000;
   endAt = Date.now() + totalMs;
-  // A warning longer than the timer itself is skipped.
-  fired = { 5: totalMs <= 5 * 60_000, 1: totalMs <= 60_000 };
+  fired = initialFired(totalMs); // a warning longer than the timer itself is skipped
   setState("running");
   lastShown = "";
   show(endAt - Date.now());
@@ -120,15 +111,8 @@ function onTick() {
 
 const barFill = document.getElementById("bar-fill");
 
-function phaseFor(left) {
-  if (state === "idle") return "calm";
-  if (warnOn[1] && left <= 60_000 && totalMs > 60_000) return "last";
-  if (warnOn[5] && left <= 5 * 60_000 && totalMs > 5 * 60_000) return "warn";
-  return "calm";
-}
-
 function updateKids(left) {
-  const phase = phaseFor(left);
+  const phase = phaseFor({ idle: state === "idle", left, totalMs, warnOn });
   document.body.classList.toggle("phase-warn", phase === "warn");
   document.body.classList.toggle("phase-last", phase === "last");
   barFill.style.width = totalMs ? `${Math.max(0, Math.min(1, left / totalMs)) * 100}%` : "100%";
@@ -136,18 +120,13 @@ function updateKids(left) {
 
 function checkWarnings(left) {
   if (!kids) return;
-  // Check the 1-minute one first: after a long background pause only the latest is given.
-  for (const w of [1, 5]) {
-    if (!fired[w] && left <= w * 60_000) {
-      fired[1] = fired[1] || w === 1;
-      fired[5] = true;
-      if (warnOn[w] && !muted) {
-        chime.cue(w === 1 ? 3 : 2);
-        clearTimeout(pending);
-        pending = setTimeout(() => chime.say(String(w)), 1100);
-      }
-      return;
-    }
+  const due = dueWarning(left, fired);
+  fired = due.fired;
+  const w = due.warning;
+  if (w && warnOn[w] && !muted) {
+    chime.cue(w === 1 ? 3 : 2);
+    clearTimeout(pending);
+    pending = setTimeout(() => chime.say(String(w)), 1100);
   }
 }
 
@@ -234,7 +213,7 @@ function reset() {
 // ---------- input ----------
 
 input.addEventListener("input", () => {
-  input.value = input.value.replace(/\D/g, "").slice(0, 3);
+  input.value = cleanInput(input.value);
 });
 
 // ---------- keyboard ----------

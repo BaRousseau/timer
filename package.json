@@ -9,11 +9,15 @@
     "web:preview": "vite preview --port 4173",
     "dev": "tauri dev",
     "build": "tauri build",
-    "icon": "tauri icon app-icon.svg"
+    "icon": "tauri icon app-icon.svg",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tauri-apps/cli": "^2",
     "vite": "^8.4.2",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   }
 }
