@@ -8,13 +8,11 @@ const TUNE = TONIC_HZ / D4_HZ;                 // the music is written in D, the
 const hz = (n) => 440 * Math.pow(2, (n - 69) / 12) * TUNE;
 
 const VOLUME = 0.9;
-const LOOP_MS = 5000;                          // the chord comes back every 5 s until dismissed
 const CHORD = [50, 57, 62, 65, 69];            // D minor, low to high
 
 let ctx = null;
 let master = null;   // per ringing session, faded out on stop
 let reverb = null;
-let loop = null;
 
 // ---------- building blocks ----------
 
@@ -230,14 +228,10 @@ export function start() {
   b.connect(ctx.destination);
   b.connect(reverb);
   master = b;
-  const play = () => playChord(b, ctx.currentTime + 0.08);
-  play();
-  loop = setInterval(play, LOOP_MS);
+  playChord(b, ctx.currentTime + 0.08);   // once: a gentle signal, not an alarm
 }
 
 export function stop() {
-  clearInterval(loop);
-  loop = null;
   if (master && ctx) {
     const b = master;
     b.gain.setTargetAtTime(0, ctx.currentTime, 0.12);

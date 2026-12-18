@@ -10,3 +10,5 @@ La musique de fin (`src/chime.js`) est synthétisée en direct avec la Web Audio
 **Mise à jour (v1.6.0) :** le morceau de ~10 s a été jugé trop long. Il est remplacé par un seul accord doux (~3 s, sans note aiguë ni kick), rejoué toutes les 5 s jusqu'à l'arrêt. Le principe de cet ADR ne change pas : c'est toujours du son généré, dans la même tonalité.
 
 **Mise à jour (v1.7.0) :** accord « très doux, court » (~2 s, cordes plus feutrées), toujours rejoué toutes les 5 s.
+
+**Mise à jour (v1.8.0) :** l'accord n'est plus répété : il joue une seule fois. Ce n'est pas une alarme ; le 0 reste à l'écran jusqu'à ce qu'on le touche.

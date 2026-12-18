@@ -115,7 +115,7 @@ test("escape resets to idle", async ({ page }) => {
   await expect(pill(page)).toHaveClass("idle");
 });
 
-test("rings at zero with the song, any key stops it", async ({ page }) => {
+test("plays the chord once at zero, any key dismisses", async ({ page }) => {
   await open(page);
   await startTimer(page, 1);
   await page.clock.runFor(MIN + 500);
@@ -124,6 +124,9 @@ test("rings at zero with the song, any key stops it", async ({ page }) => {
   const heard = await sounds(page);
   expect(heard.filter((s) => s === "osc").length).toBeGreaterThan(5);  // the song started
   expect(voices(heard)).toEqual([]);                                   // no voice outside kids mode
+  await page.clock.runFor(20_000);
+  expect(await sounds(page)).toEqual([]);                              // not repeated
+  await expect(pill(page)).toHaveClass("ringing");                     // 0 stays on screen
   await page.keyboard.press("Enter");
   await expect(pill(page)).toHaveClass("idle");
 });
