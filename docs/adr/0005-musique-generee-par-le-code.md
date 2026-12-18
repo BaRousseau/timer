@@ -8,3 +8,5 @@ La musique de fin (`src/chime.js`) est synthétisée en direct avec la Web Audio
 - Le morceau est accordé pour que sa note de base soit 417 Hz une octave plus bas (208,5 Hz). C'est un choix de goût : aucun effet de la « fréquence Solfeggio » 417 Hz n'est démontré. Rien n'empêche de changer `TONIC_HZ`.
 
 **Mise à jour (v1.6.0) :** le morceau de ~10 s a été jugé trop long. Il est remplacé par un seul accord doux (~3 s, sans note aiguë ni kick), rejoué toutes les 5 s jusqu'à l'arrêt. Le principe de cet ADR ne change pas : c'est toujours du son généré, dans la même tonalité.
+
+**Mise à jour (v1.7.0) :** accord « très doux, court » (~2 s, cordes plus feutrées), toujours rejoué toutes les 5 s.

@@ -1,4 +1,4 @@
-// End sound: one soft strummed chord, tuned so the home note is 208.5 Hz (417 Hz one octave down).
+// End sound: one very soft, short strummed chord (~2 s), tuned so the home note is 208.5 Hz (417 Hz one octave down).
 // Muted lute strings (Karplus-Strong) rolled slowly over a calm supersaw pad and a warm bass.
 // No top note and no kick, so it stays gentle. Everything is generated: no audio files.
 
@@ -107,11 +107,12 @@ function makeReverb() {
 
 // ---------- the chord ----------
 
+// "Very soft, short": fades out in about 2 s.
 function playChord(b, t0) {
-  superPad(b, { notes: [50, 57, 62, 65], t: t0, dur: 3.4, vol: .14, attack: .5, open: 1100 });
-  warmSub(b, { n: 38, t: t0, dur: 3.2, vol: .3 * .38, attack: .4 });
+  superPad(b, { notes: [50, 57, 62, 65], t: t0, dur: 2.2, vol: .11, attack: .35, open: 750 });
+  warmSub(b, { n: 38, t: t0, dur: 2, vol: .3 * .38, attack: .35 });
   CHORD.forEach((n, i) =>
-    softPluck(b, { n, t: t0 + .05 + i * .11, vol: .26, dur: 3.2, bright: .3, decay: .998, pan: -.2 + i * .1, lp: 1600 }));
+    softPluck(b, { n, t: t0 + .05 + i * .09, vol: .26, dur: 2, bright: .15, decay: .996, pan: -.2 + i * .1, lp: 1050 }));
 }
 
 // ---------- iPhone: play through the silent switch ----------
