@@ -1,23 +1,50 @@
 # Timer
 
-A minimal countdown timer: type minutes, it counts to zero and plays a soft chime.
+A minimal countdown timer: pick a number of minutes, it counts down to zero and
+plays a soft sound once. No clock face, no seconds: only the minutes left.
 
 - **Desktop** (Tauri v2): small floating pill, always on top.
 - **Phone** (PWA on GitHub Pages): full screen, installable from the browser.
+
+The version number (e.g. `v1.9.0`) is shown faintly on the start screen
+(on desktop, on hover) to check that a device is up to date.
 
 ## Use
 
 | | Desktop | Phone |
 |---|---|---|
-| Start | type minutes, Enter | type minutes, tap ▶ |
+| Start | type minutes + Enter, or a preset (90, 60, 25, 5) | type minutes + ▶, or a preset |
 | Pause / resume | Space | tap |
 | Reset | Esc | long-press |
-| Stop the chime | any key or click | tap |
+| Dismiss the end | any key or click | tap |
+| Sound on / off | speaker button | speaker button |
+| Kids mode on / off | star button | star button |
 | Move | drag the digits | – |
 | Pin / un-pin on top | double-click | – |
 | Quit | Esc when idle, or ✕ | – |
 
-On the phone the screen stays awake while counting; if the phone is locked, the chime can't play.
+- **Display:** whole minutes only, rounded up (`25`, then `1` through the last
+  minute, `0` at the end). The `0` pulses until dismissed.
+- **End sound:** a "soft Rhodes", two warm electric-piano notes (208.5 Hz, then a
+  major third up), played **once**: a gentle signal, not an alarm. Generated in
+  code (`src/chime.js`), no audio file.
+- **Sound off** silences everything (end sound and kids voice). Remembered.
+- **Phone:** the screen stays awake while counting. If the phone is locked, the
+  sound can't play. On iPhone it plays even in silent mode, at media volume.
+
+### Kids mode
+
+For children who can't read the time yet. Turned on with the star button
+(remembered), or by opening the page with `#kids` at the end of the address.
+
+- Sky-blue background and a bar that empties as time passes.
+- **5 minutes left:** turns apricot, two soft notes, then a voice says it.
+- **1 minute left:** turns coral, three soft notes, then a voice says it.
+- **At zero:** the voice says « C'est fini ! », then the end sound.
+- Each warning can be switched off with the round `5` and `1` buttons on the
+  start screen (both on by default). A warning longer than the timer is skipped.
+- The voice is pre-recorded (`src/public/voice/*.wav`, French). See `IDEES.md`
+  for ideas for a more natural voice.
 
 ## Build
 
@@ -47,6 +74,14 @@ npm run test:e2e                  # end-to-end (Playwright) on the web build
 
 End-to-end tests run on a simulated clock (`page.clock`), so a 6-minute kids
 timer takes under a second, and spy on Web Audio to check which voice files
-and how much of the song play. They do not judge how it sounds, nor test the
+and whether the end sound plays (once). They do not judge how it sounds, nor test the
 desktop window (drag, pin) or iPhone specifics (silent switch, wake lock).
 Pushing to `main` runs both suites; the site is only deployed if they pass.
+
+## Docs
+
+- `docs/adr/`: architecture decisions (in French): why Tauri, one shared web
+  code base, GitHub Pages, generated sound, iPhone silent mode, recorded voice.
+- `IDEES.md`: ideas not done yet.
+- Listening page used to choose the sounds (private Claude artifact):
+  <https://claude.ai/artifact/MY18KPkZLRFrFJ45TB1oZr>

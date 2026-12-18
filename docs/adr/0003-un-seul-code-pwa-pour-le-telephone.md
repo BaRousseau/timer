@@ -9,5 +9,5 @@ Pour le téléphone, on a fait une application web installable (PWA, avec Vite e
 
 ## Conséquences
 
-- Sur téléphone, une page web est suspendue quand l'écran se verrouille : **la musique ne sonne que si le téléphone reste déverrouillé**. Pour limiter le problème, l'écran est maintenu allumé pendant le décompte (Wake Lock API).
+- Sur téléphone, une page web est suspendue quand l'écran se verrouille : **le son de fin ne joue que si le téléphone reste déverrouillé**. Pour limiter le problème, l'écran est maintenu allumé pendant le décompte (Wake Lock API).
 - Le « toujours au premier plan » n'existe que sur le bureau.
