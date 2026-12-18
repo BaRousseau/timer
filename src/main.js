@@ -41,9 +41,8 @@ function show(ms) {
   if (text === lastShown) return;
   lastShown = text;
   display.textContent = text;
-  display.classList.toggle("long", text.length > 5);
   // On Windows the taskbar tooltip shows the window title.
-  appWindow?.setTitle(state === "idle" ? "Timer" : `${text} · Timer`);
+  appWindow?.setTitle(state === "idle" ? "Timer" : `${text} min · Timer`);
 }
 
 // ---------- state ----------

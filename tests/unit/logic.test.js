@@ -23,22 +23,19 @@ describe("cleanInput", () => {
   });
 });
 
-describe("format", () => {
-  it("shows MM:SS under an hour", () => {
-    expect(format(25 * MIN)).toBe("25:00");
-    expect(format(59 * MIN + 59_000)).toBe("59:59");
+describe("format (minutes only)", () => {
+  it("shows whole minutes, no hours", () => {
+    expect(format(25 * MIN)).toBe("25");
+    expect(format(90 * MIN)).toBe("90");
   });
-  it("shows H:MM:SS from an hour", () => {
-    expect(format(60 * MIN)).toBe("1:00:00");
-    expect(format(90 * MIN + 5_000)).toBe("1:30:05");
-  });
-  it("rounds up, so 00:00 only at the very end", () => {
-    expect(format(100)).toBe("00:01");
-    expect(format(59_001)).toBe("01:00");
-    expect(format(0)).toBe("00:00");
+  it("rounds up, so 0 only at the very end", () => {
+    expect(format(24 * MIN + 1)).toBe("25");
+    expect(format(MIN)).toBe("1");
+    expect(format(100)).toBe("1");
+    expect(format(0)).toBe("0");
   });
   it("never shows negative time", () => {
-    expect(format(-5_000)).toBe("00:00");
+    expect(format(-5_000)).toBe("0");
   });
 });
 

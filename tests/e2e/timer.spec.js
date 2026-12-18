@@ -65,13 +65,15 @@ async function waitForVoices(page) {
 test("counts down from the minutes typed", async ({ page }) => {
   await open(page);
   await startTimer(page, 3);
-  await expect(display(page)).toHaveText("03:00");
+  await expect(display(page)).toHaveText("3");
   await expect(pill(page)).toHaveClass("running");
-  await page.clock.runFor(61_000);
-  await expect(display(page)).toHaveText("01:59");
+  await page.clock.runFor(59_000);
+  await expect(display(page)).toHaveText("3");        // 2:01 left: rounds up to 3
+  await page.clock.runFor(2_000);
+  await expect(display(page)).toHaveText("2");
 });
 
-for (const [min, shown] of [[90, "1:30:00"], [60, "1:00:00"], [25, "25:00"], [5, "05:00"]]) {
+for (const [min, shown] of [[90, "90"], [60, "60"], [25, "25"], [5, "5"]]) {
   test(`preset ${min} starts at once`, async ({ page }) => {
     await open(page);
     await page.click(`.preset[data-min="${min}"]`);
@@ -80,10 +82,10 @@ for (const [min, shown] of [[90, "1:30:00"], [60, "1:00:00"], [25, "25:00"], [5,
   });
 }
 
-test("shows hours from 60 minutes", async ({ page }) => {
+test("shows minutes only, no hours, from 60 minutes", async ({ page }) => {
   await open(page);
   await startTimer(page, 90);
-  await expect(display(page)).toHaveText("1:30:00");
+  await expect(display(page)).toHaveText("90");
 });
 
 test("ignores an empty or zero entry", async ({ page }) => {
@@ -94,17 +96,16 @@ test("ignores an empty or zero entry", async ({ page }) => {
 
 test("space pauses and resumes, time stands still while paused", async ({ page }) => {
   await open(page);
-  await startTimer(page, 2);
+  await startTimer(page, 3);
   await page.clock.runFor(10_000);
   await page.keyboard.press(" ");
   await expect(pill(page)).toHaveClass("paused");
-  const frozen = await display(page).textContent();
-  await page.clock.runFor(30_000);
-  await expect(display(page)).toHaveText(frozen);
+  await page.clock.runFor(2 * MIN);                   // would reach "1" if time ran on
+  await expect(display(page)).toHaveText("3");
   await page.keyboard.press(" ");
   await expect(pill(page)).toHaveClass("running");
-  await page.clock.runFor(10_000);
-  await expect(display(page)).toHaveText("01:40");
+  await page.clock.runFor(50_500);                    // 60.5 s counted in all
+  await expect(display(page)).toHaveText("2");
 });
 
 test("escape resets to idle", async ({ page }) => {
@@ -118,7 +119,7 @@ test("rings at zero with the song, any key stops it", async ({ page }) => {
   await open(page);
   await startTimer(page, 1);
   await page.clock.runFor(MIN + 500);
-  await expect(display(page)).toHaveText("00:00");
+  await expect(display(page)).toHaveText("0");
   await expect(pill(page)).toHaveClass("ringing");
   const heard = await sounds(page);
   expect(heard.filter((s) => s === "osc").length).toBeGreaterThan(5);  // the song started

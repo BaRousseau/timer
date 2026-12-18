@@ -59,7 +59,6 @@ body.unpinned #pill { opacity: 0.55; }
   line-height: 1;
   transition: opacity 0.4s ease, font-size 0.2s ease;
 }
-#display.long { font-size: 44px; }
 
 /* Minutes input */
 #minutes {
@@ -173,7 +172,6 @@ body.web #pill {
            env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 body.web #display      { font-size: clamp(64px, 22vw, 220px); }
-body.web #display.long { font-size: clamp(48px, 16vw, 170px); }
 body.web #minutes      { font-size: clamp(56px, 18vw, 160px); width: 70vw; }
 body.web #btn-start    { display: grid; }
 body.web .entry-main   { flex-direction: column; gap: 14px; }
@@ -271,11 +269,9 @@ body.kids #pill:not(.idle) #bar { display: block; }
   transition: width 0.25s linear, background 1.2s ease;
 }
 body.kids #display { font-size: 50px; font-weight: 300; margin-bottom: 8px; }
-body.kids #display.long { font-size: 38px; }
 
 /* Phone: big bar, smaller digits */
 body.web.kids #display { font-size: clamp(40px, 12vw, 110px); margin-bottom: 0; }
-body.web.kids #display.long { font-size: clamp(32px, 9vw, 84px); }
 body.web.kids #bar {
   position: static;
   width: min(84vw, 640px);
