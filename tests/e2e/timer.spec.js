@@ -71,6 +71,15 @@ test("counts down from the minutes typed", async ({ page }) => {
   await expect(display(page)).toHaveText("01:59");
 });
 
+for (const [min, shown] of [[90, "1:30:00"], [60, "1:00:00"], [25, "25:00"], [5, "05:00"]]) {
+  test(`preset ${min} starts at once`, async ({ page }) => {
+    await open(page);
+    await page.click(`.preset[data-min="${min}"]`);
+    await expect(pill(page)).toHaveClass("running");
+    await expect(display(page)).toHaveText(shown);
+  });
+}
+
 test("shows hours from 60 minutes", async ({ page }) => {
   await open(page);
   await startTimer(page, 90);

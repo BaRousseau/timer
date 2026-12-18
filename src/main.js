@@ -297,6 +297,9 @@ if (!isDesktop) {
 }
 
 document.getElementById("btn-start").addEventListener("click", start);
+for (const preset of document.querySelectorAll(".preset")) {
+  preset.addEventListener("click", () => { input.value = preset.dataset.min; start(); });
+}
 soundBtn.addEventListener("click", toggleSound);
 applyMuted();
 document.getElementById("btn-kids").addEventListener("click", () => setKids(!kids));

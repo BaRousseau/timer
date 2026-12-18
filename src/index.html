@@ -37,8 +37,16 @@
     </div>
 
     <div class="entry">
-      <input id="minutes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"
-             placeholder="min" autocomplete="off" spellcheck="false" autofocus enterkeyhint="go">
+      <div class="entry-main">
+        <input id="minutes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"
+               placeholder="min" autocomplete="off" spellcheck="false" autofocus enterkeyhint="go">
+        <div class="presets" aria-label="Quick start">
+          <button class="preset" data-min="90" title="Start 90 minutes">90</button>
+          <button class="preset" data-min="60" title="Start 60 minutes">60</button>
+          <button class="preset" data-min="25" title="Start 25 minutes">25</button>
+          <button class="preset" data-min="5" title="Start 5 minutes">5</button>
+        </div>
+      </div>
       <div class="warn-opts" aria-label="Warnings before the end">
         <button class="chip" data-w="5" aria-pressed="true" title="Warn 5 minutes before the end">5</button>
         <button class="chip" data-w="1" aria-pressed="true" title="Warn 1 minute before the end">1</button>

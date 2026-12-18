@@ -63,7 +63,7 @@ body.unpinned #pill { opacity: 0.55; }
 
 /* Minutes input */
 #minutes {
-  width: 150px;
+  width: 118px;
   background: transparent;
   border: none;
   outline: none;
@@ -83,6 +83,23 @@ body.unpinned #pill { opacity: 0.55; }
 #pill.idle #display { display: none; }
 #pill:not(.idle) .entry { display: none; }
 .entry { display: flex; flex-direction: column; align-items: center; }
+.entry-main { display: flex; align-items: center; gap: 8px; }
+
+/* Quick-start presets: a faint 2x2 grid beside the input (desktop), a row below it (phone) */
+.presets { display: grid; grid-template-columns: repeat(2, 28px); gap: 3px; }
+.preset {
+  height: 20px;
+  border: 1px solid rgba(238, 240, 248, 0.12);
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(238, 240, 248, 0.5);
+  font: inherit; font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.preset:hover { background: rgba(255, 255, 255, 0.08); color: rgba(238, 240, 248, 0.95); }
 
 #btn-start {
   display: none;
@@ -159,6 +176,9 @@ body.web #display      { font-size: clamp(64px, 22vw, 220px); }
 body.web #display.long { font-size: clamp(48px, 16vw, 170px); }
 body.web #minutes      { font-size: clamp(56px, 18vw, 160px); width: 70vw; }
 body.web #btn-start    { display: grid; }
+body.web .entry-main   { flex-direction: column; gap: 14px; }
+body.web .presets      { display: flex; gap: 12px; }
+body.web .preset       { width: 58px; height: 44px; border-radius: 14px; font-size: 18px; }
 body.web .controls {
   top: calc(env(safe-area-inset-top) + 16px);
   right: calc(env(safe-area-inset-right) + 16px);
@@ -226,6 +246,8 @@ body.kids #minutes { caret-color: #1b2230; }
 body.kids #minutes::placeholder { color: rgba(27, 34, 48, 0.35); }
 body.kids .controls button { color: rgba(27, 34, 48, 0.55); }
 body.kids .controls button:hover { background: rgba(255, 255, 255, 0.3); color: #1b2230; }
+body.kids .preset { border-color: rgba(27, 34, 48, 0.25); color: rgba(27, 34, 48, 0.7); }
+body.kids .preset:hover { background: rgba(255, 255, 255, 0.3); color: #1b2230; }
 body.kids #btn-start { border-color: rgba(27, 34, 48, 0.3); color: #1b2230; background: rgba(255, 255, 255, 0.25); }
 body.kids #pill.ringing { box-shadow: none; }
 body.kids #pill.ringing #display { animation: kidpulse 1.6s ease-in-out infinite; text-shadow: none; }
