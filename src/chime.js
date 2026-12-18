@@ -1,6 +1,7 @@
-// End sound: one very soft, short strummed chord (~2 s), tuned so the home note is 208.5 Hz (417 Hz one octave down).
-// Muted lute strings (Karplus-Strong) rolled slowly over a calm supersaw pad and a warm bass.
-// No top note and no kick, so it stays gentle. Everything is generated: no audio files.
+// End sound: "soft Rhodes", two warm electric-piano notes rising a major third,
+// with a gentle tremolo, played once. Tuned on 417 Hz: the notes are 208.5 Hz and
+// 262.7 Hz. The kids-mode cue uses a lute pluck in the same key.
+// Everything is generated: no audio files.
 
 const TONIC_HZ = 417 / 2;
 const D4_HZ = 440 * Math.pow(2, (62 - 69) / 12);
@@ -8,7 +9,6 @@ const TUNE = TONIC_HZ / D4_HZ;                 // the music is written in D, the
 const hz = (n) => 440 * Math.pow(2, (n - 69) / 12) * TUNE;
 
 const VOLUME = 0.9;
-const CHORD = [50, 57, 62, 65, 69];            // D minor, low to high
 
 let ctx = null;
 let master = null;   // per ringing session, faded out on stop
@@ -51,45 +51,6 @@ function softPluck(dest, { n, t, vol = .3, dur = 2.5, bright = .5, decay = .996,
   src.start(t);
 }
 
-let satCurve = null;
-function warmSub(dest, { n, t, dur, vol = .3, attack = .8 }) {
-  if (!satCurve) {
-    satCurve = new Float32Array(1024);
-    for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; satCurve[i] = Math.tanh(x * 2.2) / Math.tanh(2.2); }
-  }
-  const o = ctx.createOscillator(), g = ctx.createGain(), ws = ctx.createWaveShaper(), lp = ctx.createBiquadFilter();
-  o.type = "sine"; o.frequency.value = hz(n);
-  ws.curve = satCurve; ws.oversample = "4x";
-  lp.type = "lowpass"; lp.frequency.value = 380;
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + attack);
-  g.gain.setValueAtTime(vol, t + dur * .6);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(ws).connect(lp).connect(g).connect(dest);
-  o.start(t); o.stop(t + dur + .05);
-}
-
-function superPad(dest, { notes, t, dur, vol = .22, open = 2600, attack = 1.6 }) {
-  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 160;
-  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = .5;
-  lp.frequency.setValueAtTime(400, t);
-  lp.frequency.exponentialRampToValueAtTime(open, t + attack + 1);
-  lp.frequency.exponentialRampToValueAtTime(700, t + dur);
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(0.0001, t);
-  env.gain.exponentialRampToValueAtTime(vol, t + attack);
-  env.gain.setValueAtTime(vol, t + dur * .55);
-  env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  env.connect(hp).connect(lp).connect(dest);
-  for (const n of notes) for (const [dt, pan] of [[-14, -.5], [-5, -.15], [5, .15], [14, .5]]) {
-    const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
-    o.type = "sawtooth"; o.frequency.value = hz(n); o.detune.value = dt;
-    g.gain.value = .055; p.pan.value = pan;
-    o.connect(g).connect(p).connect(env);
-    o.start(t); o.stop(t + dur + .1);
-  }
-}
-
 function makeReverb() {
   const r = ctx.createConvolver();
   const len = ctx.sampleRate * 3.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -103,14 +64,34 @@ function makeReverb() {
   return r;
 }
 
-// ---------- the chord ----------
+// ---------- the end sound: soft Rhodes ----------
 
-// "Very soft, short": fades out in about 2 s.
-function playChord(b, t0) {
-  superPad(b, { notes: [50, 57, 62, 65], t: t0, dur: 2.2, vol: .11, attack: .35, open: 750 });
-  warmSub(b, { n: 38, t: t0, dur: 2, vol: .3 * .38, attack: .35 });
-  CHORD.forEach((n, i) =>
-    softPluck(b, { n, t: t0 + .05 + i * .09, vol: .26, dur: 2, bright: .15, decay: .996, pan: -.2 + i * .1, lp: 1050 }));
+// One electric-piano note: sine partials, felt-soft attack, low-passed,
+// a slow tremolo and an extra send into the room.
+function rhodesNote(dest, { f, t, pan = 0, vol = .22 }) {
+  const PARTS = [[1, 1, 2.2], [2, .18, 1], [7, .03, .25]];   // [ratio, level, decay s]
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; lp.Q.value = .3;
+  const p = ctx.createStereoPanner(); p.pan.value = pan;
+  const out = ctx.createGain(); out.gain.value = .75;
+  lp.connect(p).connect(out); out.connect(dest);
+  const wet = ctx.createGain(); wet.gain.value = .5; out.connect(wet).connect(reverb);
+  const trem = ctx.createOscillator(), depth = ctx.createGain();
+  trem.frequency.value = 4.5; depth.gain.value = .25;
+  trem.connect(depth).connect(out.gain); trem.start(t); trem.stop(t + 3);
+  for (const [ratio, amp, decay] of PARTS) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = f * ratio;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol * amp, t + .012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    o.connect(g).connect(lp); o.start(t); o.stop(t + decay + .05);
+  }
+}
+
+function playEnd(b, t0) {
+  const note = (semis) => 417 * Math.pow(2, semis / 12);
+  rhodesNote(b, { f: note(-12), t: t0, pan: -.15 });        // 208.5 Hz
+  rhodesNote(b, { f: note(-8), t: t0 + .28, pan: .15 });     // a major third up
 }
 
 // ---------- iPhone: play through the silent switch ----------
@@ -228,7 +209,7 @@ export function start() {
   b.connect(ctx.destination);
   b.connect(reverb);
   master = b;
-  playChord(b, ctx.currentTime + 0.08);   // once: a gentle signal, not an alarm
+  playEnd(b, ctx.currentTime + 0.08);     // once: a gentle signal, not an alarm
 }
 
 export function stop() {
