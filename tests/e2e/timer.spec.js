@@ -187,3 +187,51 @@ test("shows the version number", async ({ page }) => {
   await open(page);
   await expect(page.locator("#version")).toHaveText(/^v\d+\.\d+\.\d+$/);
 });
+
+test.describe("iPhone: silent keep-alive track", () => {
+  test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15" });
+
+  // The track is not in the page: follow it through play() and look at its source.
+  async function openSpied(page) {
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () { window.__track = this; return play.call(this); };
+    });
+    await open(page);
+  }
+  const trackOn = (page) => page.evaluate(() => !!window.__track?.hasAttribute("src"));
+  const setHidden = (page, hidden) => page.evaluate((h) => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: h });
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: h ? "hidden" : "visible" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+
+  test("is dropped while the page is hidden, back on return", async ({ page }) => {
+    await openSpied(page);
+    await startTimer(page, 3);
+    expect(await trackOn(page)).toBe(true);
+    await setHidden(page, true);
+    expect(await trackOn(page)).toBe(false);
+    await setHidden(page, false);
+    expect(await trackOn(page)).toBe(true);
+  });
+
+  test("stays off if the timer ends while hidden", async ({ page }) => {
+    await openSpied(page);
+    await startTimer(page, 1);
+    await setHidden(page, true);
+    await page.clock.runFor(MIN + 500);
+    await expect(pill(page)).toHaveClass("ringing");
+    expect(await trackOn(page)).toBe(false);
+  });
+
+  test("is dropped once the end sound has played", async ({ page }) => {
+    await openSpied(page);
+    await startTimer(page, 1);
+    await page.clock.runFor(MIN + 500);
+    expect(await trackOn(page)).toBe(true);           // still needed for the sound
+    await page.clock.runFor(7_000);
+    await expect(pill(page)).toHaveClass("ringing");
+    expect(await trackOn(page)).toBe(false);
+  });
+});

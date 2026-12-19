@@ -102,6 +102,9 @@ function playEnd(b, t0) {
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let keepAlive = null;
+let held = false;         // a timer needs the track (it may still be off: page hidden)
+let releaseTimer = null;
+const END_SOUND_MS = 6000; // the end sound and its reverb, with some margin
 
 function silentWavUrl() {
   const sr = 8000, n = sr / 2, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
@@ -115,12 +118,39 @@ function silentWavUrl() {
 
 function holdMediaSession() {
   if (!isIOS) return;
+  held = true;
+  clearTimeout(releaseTimer);
+  if (!document.hidden) playKeepAlive();
+}
+
+let silentUrl = null;
+
+function playKeepAlive() {
   if (!keepAlive) {
-    keepAlive = new Audio(silentWavUrl());
+    silentUrl = silentWavUrl();
+    keepAlive = new Audio();
     keepAlive.loop = true;
     keepAlive.setAttribute("playsinline", "");
   }
+  if (!keepAlive.hasAttribute("src")) keepAlive.src = silentUrl;
   keepAlive.play().catch(() => { /* not in a gesture: try again next time */ });
+}
+
+// Pausing is not enough: a paused track can stay on the lock screen. Unload it.
+function dropKeepAlive() {
+  if (!keepAlive?.hasAttribute("src")) return;
+  keepAlive.pause();
+  keepAlive.removeAttribute("src");
+  keepAlive.load();
+}
+
+// Locked phone or other app in front: without this, the lock screen shows a
+// "Timer" player looping on 0 s. The track comes back with the page.
+if (isIOS) {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) dropKeepAlive();
+    else if (held) unlock();
+  });
 }
 
 // ---------- spoken words (kids mode) ----------
@@ -191,14 +221,17 @@ export function unlock() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     reverb = makeReverb();
   }
-  if (ctx.state === "suspended") ctx.resume();
+  // Not only "suspended": iOS also has "interrupted", after a lock or a call.
+  if (ctx.state !== "running") ctx.resume().catch(() => { /* next gesture */ });
   holdMediaSession();
   loadVoices();
 }
 
-// Let go of the silent keep-alive track when the timer is back to idle.
+// Let go of the silent keep-alive track when no more sound is expected.
 export function release() {
-  keepAlive?.pause();
+  held = false;
+  clearTimeout(releaseTimer);
+  dropKeepAlive();
 }
 
 export function start() {
@@ -210,6 +243,7 @@ export function start() {
   b.connect(reverb);
   master = b;
   playEnd(b, ctx.currentTime + 0.08);     // once: a gentle signal, not an alarm
+  releaseTimer = setTimeout(release, END_SOUND_MS);
 }
 
 export function stop() {

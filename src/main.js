@@ -165,7 +165,7 @@ function finish() {
   setState("ringing");
   show(0);
   updateKids(0);
-  if (muted) return;
+  if (muted) { chime.release(); return; }
   if (kids) {
     clearTimeout(pending);
     chime.say("end");
@@ -190,7 +190,10 @@ function toggleSound() {
   store.set("timer.muted", muted ? "1" : "0");
   applyMuted();
   if (muted) { clearTimeout(pending); chime.silence(); }
-  if (state === "ringing") muted ? chime.stop() : chime.start();
+  if (state === "ringing") {
+    if (muted) { chime.stop(); chime.release(); }
+    else chime.start();
+  }
 }
 
 function reset() {
