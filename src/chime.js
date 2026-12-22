@@ -102,7 +102,6 @@ function playEnd(b, t0) {
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let keepAlive = null;
-let held = false;         // a timer needs the track (it may still be off: page hidden)
 let releaseTimer = null;
 const END_SOUND_MS = 6000; // the end sound and its reverb, with some margin
 
@@ -118,9 +117,8 @@ function silentWavUrl() {
 
 function holdMediaSession() {
   if (!isIOS) return;
-  held = true;
   clearTimeout(releaseTimer);
-  if (!document.hidden) playKeepAlive();
+  playKeepAlive();
 }
 
 let silentUrl = null;
@@ -144,14 +142,8 @@ function dropKeepAlive() {
   keepAlive.load();
 }
 
-// Locked phone or other app in front: without this, the lock screen shows a
-// "Timer" player looping on 0 s. The track comes back with the page.
-if (isIOS) {
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) dropKeepAlive();
-    else if (held) unlock();
-  });
-}
+// Not dropped when the phone is locked: back on the page, iOS won't restart it
+// without a tap, and the end sound would then obey the silent switch (v1.9.1).
 
 // ---------- spoken words (kids mode) ----------
 // Pre-recorded phrases, played through Web Audio like the song, so they follow the
@@ -229,7 +221,6 @@ export function unlock() {
 
 // Let go of the silent keep-alive track when no more sound is expected.
 export function release() {
-  held = false;
   clearTimeout(releaseTimer);
   dropKeepAlive();
 }

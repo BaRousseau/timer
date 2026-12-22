@@ -206,23 +206,17 @@ test.describe("iPhone: silent keep-alive track", () => {
     document.dispatchEvent(new Event("visibilitychange"));
   }, hidden);
 
-  test("is dropped while the page is hidden, back on return", async ({ page }) => {
-    await openSpied(page);
-    await startTimer(page, 3);
-    expect(await trackOn(page)).toBe(true);
-    await setHidden(page, true);
-    expect(await trackOn(page)).toBe(false);
-    await setHidden(page, false);
-    expect(await trackOn(page)).toBe(true);
-  });
-
-  test("stays off if the timer ends while hidden", async ({ page }) => {
+  // v1.9.1 dropped it on lock: back on the page iOS would not restart it, and the
+  // end sound was muted in vibrate mode.
+  test("keeps playing while the phone is locked", async ({ page }) => {
     await openSpied(page);
     await startTimer(page, 1);
     await setHidden(page, true);
+    expect(await trackOn(page)).toBe(true);
+    await setHidden(page, false);
     await page.clock.runFor(MIN + 500);
     await expect(pill(page)).toHaveClass("ringing");
-    expect(await trackOn(page)).toBe(false);
+    expect(await trackOn(page)).toBe(true);           // there for the end sound
   });
 
   test("is dropped once the end sound has played", async ({ page }) => {

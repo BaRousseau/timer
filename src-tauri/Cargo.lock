@@ -3342,7 +3342,7 @@ dependencies = [
 
 [[package]]
 name = "timer"
-version = "1.9.1"
+version = "1.9.2"
 dependencies = [
  "tauri",
  "tauri-build",
