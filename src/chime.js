@@ -102,8 +102,6 @@ function playEnd(b, t0) {
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let keepAlive = null;
-let releaseTimer = null;
-const END_SOUND_MS = 6000; // the end sound and its reverb, with some margin
 
 function silentWavUrl() {
   const sr = 8000, n = sr / 2, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
@@ -117,33 +115,13 @@ function silentWavUrl() {
 
 function holdMediaSession() {
   if (!isIOS) return;
-  clearTimeout(releaseTimer);
-  playKeepAlive();
-}
-
-let silentUrl = null;
-
-function playKeepAlive() {
   if (!keepAlive) {
-    silentUrl = silentWavUrl();
-    keepAlive = new Audio();
+    keepAlive = new Audio(silentWavUrl());
     keepAlive.loop = true;
     keepAlive.setAttribute("playsinline", "");
   }
-  if (!keepAlive.hasAttribute("src")) keepAlive.src = silentUrl;
   keepAlive.play().catch(() => { /* not in a gesture: try again next time */ });
 }
-
-// Pausing is not enough: a paused track can stay on the lock screen. Unload it.
-function dropKeepAlive() {
-  if (!keepAlive?.hasAttribute("src")) return;
-  keepAlive.pause();
-  keepAlive.removeAttribute("src");
-  keepAlive.load();
-}
-
-// Not dropped when the phone is locked: back on the page, iOS won't restart it
-// without a tap, and the end sound would then obey the silent switch (v1.9.1).
 
 // ---------- spoken words (kids mode) ----------
 // Pre-recorded phrases, played through Web Audio like the song, so they follow the
@@ -213,16 +191,16 @@ export function unlock() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     reverb = makeReverb();
   }
-  // Not only "suspended": iOS also has "interrupted", after a lock or a call.
-  if (ctx.state !== "running") ctx.resume().catch(() => { /* next gesture */ });
+  if (ctx.state === "suspended") ctx.resume();
   holdMediaSession();
   loadVoices();
 }
 
-// Let go of the silent keep-alive track when no more sound is expected.
+// Let go of the silent keep-alive track when the timer is back to idle.
+// Only then: v1.9.1 and v1.9.2 also unloaded it on lock or after the end sound,
+// and the end sound went quiet on iPhone (see ADR 0006).
 export function release() {
-  clearTimeout(releaseTimer);
-  dropKeepAlive();
+  keepAlive?.pause();
 }
 
 export function start() {
@@ -234,7 +212,6 @@ export function start() {
   b.connect(reverb);
   master = b;
   playEnd(b, ctx.currentTime + 0.08);     // once: a gentle signal, not an alarm
-  releaseTimer = setTimeout(release, END_SOUND_MS);
 }
 
 export function stop() {
