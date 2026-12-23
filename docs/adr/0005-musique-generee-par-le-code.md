@@ -1,6 +1,6 @@
 # Le son de fin est généré par le code, pas un fichier audio
 
-Le son de fin (`src/chime.js`) est synthétisé en direct avec la Web Audio API : au départ un petit morceau (luth en Karplus-Strong, pad « supersaw », basse, kicks doux), aujourd'hui deux notes de piano électrique (voir les mises à jour en bas), avec une réverbération générée. Aucun fichier audio. Ça pèse quelques Ko au lieu de plusieurs Mo, aucune licence n'est en jeu, ça marche hors ligne, et on règle le son en changeant des nombres (poids des basses, tempo, tonalité). C'est comme ça qu'on l'a affiné sur plusieurs tours d'écoute.
+Le son de fin (`src/chime.js`) est synthétisé en direct avec la Web Audio API : au départ un petit morceau (luth en Karplus-Strong, pad « supersaw », basse, kicks doux), aujourd'hui trois notes de piano électrique (voir les mises à jour en bas), avec une réverbération générée. Aucun fichier audio. Ça pèse quelques Ko au lieu de plusieurs Mo, aucune licence n'est en jeu, ça marche hors ligne, et on règle le son en changeant des nombres (poids des basses, tempo, tonalité). C'est comme ça qu'on l'a affiné sur plusieurs tours d'écoute.
 
 ## Conséquences
 
@@ -14,3 +14,5 @@ Le son de fin (`src/chime.js`) est synthétisé en direct avec la Web Audio API 
 **Mise à jour (v1.8.0) :** l'accord n'est plus répété : il joue une seule fois. Ce n'est pas une alarme ; le 0 reste à l'écran jusqu'à ce qu'on le touche.
 
 **Mise à jour (v1.9.0) :** les carillons de type cloche faisaient « réveil ». Le son de fin devient un « Rhodes doux » : deux notes de piano électrique (208,5 Hz puis une tierce au-dessus), attaque feutrée, aigus coupés, léger trémolo, joué une fois.
+
+**Mise à jour (v1.10.0) :** une troisième note, la quinte (choix « R5 » sur la page d'écoute) : les trois notes de l'accord parfait montent, espacées de 0,42 s au lieu de 0,28 s, plus calme. Volume des notes monté d'un cran (0,22 → 0,3, environ +2,7 dB).

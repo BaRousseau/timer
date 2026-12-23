@@ -25,8 +25,9 @@ The version number (e.g. `v1.9.0`) is shown faintly on the start screen
 
 - **Display:** whole minutes only, rounded up (`25`, then `1` through the last
   minute, `0` at the end). The `0` pulses until dismissed.
-- **End sound:** a "soft Rhodes", two warm electric-piano notes (208.5 Hz, then a
-  major third up), played **once**: a gentle signal, not an alarm. Generated in
+- **End sound:** a "soft Rhodes", three warm electric-piano notes rising slowly as
+  a major chord (208.5 Hz, the third, the fifth), played **once**: a gentle
+  signal, not an alarm. Generated in
   code (`src/chime.js`), no audio file.
 - **Sound off** silences everything (end sound and kids voice). Remembered.
 - **Phone:** the screen stays awake while counting. If the phone is locked, the

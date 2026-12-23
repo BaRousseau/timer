@@ -1,6 +1,6 @@
-// End sound: "soft Rhodes", two warm electric-piano notes rising a major third,
-// with a gentle tremolo, played once. Tuned on 417 Hz: the notes are 208.5 Hz and
-// 262.7 Hz. The kids-mode cue uses a lute pluck in the same key.
+// End sound: "soft Rhodes", three warm electric-piano notes rising as a major chord,
+// unhurried, with a gentle tremolo, played once. Tuned on 417 Hz: the notes are
+// 208.5, 262.7 and 312.4 Hz. The kids-mode cue uses a lute pluck in the same key.
 // Everything is generated: no audio files.
 
 const TONIC_HZ = 417 / 2;
@@ -68,7 +68,7 @@ function makeReverb() {
 
 // One electric-piano note: sine partials, felt-soft attack, low-passed,
 // a slow tremolo and an extra send into the room.
-function rhodesNote(dest, { f, t, pan = 0, vol = .22 }) {
+function rhodesNote(dest, { f, t, pan = 0, vol = .3 }) {   // v1.10: .22 -> .3, a notch louder
   const PARTS = [[1, 1, 2.2], [2, .18, 1], [7, .03, .25]];   // [ratio, level, decay s]
   const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; lp.Q.value = .3;
   const p = ctx.createStereoPanner(); p.pan.value = pan;
@@ -90,8 +90,10 @@ function rhodesNote(dest, { f, t, pan = 0, vol = .22 }) {
 
 function playEnd(b, t0) {
   const note = (semis) => 417 * Math.pow(2, semis / 12);
-  rhodesNote(b, { f: note(-12), t: t0, pan: -.15 });        // 208.5 Hz
-  rhodesNote(b, { f: note(-8), t: t0 + .28, pan: .15 });     // a major third up
+  const GAP = .42;                                            // seconds between notes
+  rhodesNote(b, { f: note(-12), t: t0, pan: -.15 });          // 208.5 Hz
+  rhodesNote(b, { f: note(-8), t: t0 + GAP });                // a major third up
+  rhodesNote(b, { f: note(-5), t: t0 + 2 * GAP, pan: .15 });  // the fifth
 }
 
 // ---------- iPhone: play through the silent switch ----------
